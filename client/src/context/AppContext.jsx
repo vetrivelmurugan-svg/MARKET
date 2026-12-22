@@ -56,8 +56,16 @@ export const AppProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    const socketUrl = import.meta.env.VITE_SOCKET_URL || window.location.origin;
-    const socket = socketIO(socketUrl, {
+    const socketUrl = import.meta.env.VITE_SOCKET_URL || '';
+    const isLocalHost =
+      typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+    // Only open a Socket.IO connection when a backend URL is configured or running locally
+    if (!socketUrl && !isLocalHost) {
+      return undefined;
+    }
+
+    const socket = socketIO(socketUrl || window.location.origin, {
       transports: ['websocket', 'polling'],
       reconnectionAttempts: 5,
     });
